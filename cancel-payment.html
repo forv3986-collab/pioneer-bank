@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Cancel scheduled payment</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a class="active" href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Bill pay&nbsp; / &nbsp;<strong>Cancel scheduled payment</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main cancel-payment-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Remove schedule record</h1>
+                <span id="cancel-subtitle">Remove this upcoming schedule record from the portal.</span>
+            </section>
+
+            <div class="cancel-payment-grid">
+                <section class="cancel-payment-card">
+                    <h2>Confirm removal</h2>
+                    <p>This removes the schedule record from the portal. It does not cancel a payment with your bank or biller.</p>
+                    <dl>
+                        <div><dt>Payee</dt><dd id="cancel-payee">—</dd></div>
+                        <div><dt>Amount</dt><dd id="cancel-amount">$0.00</dd></div>
+                        <div><dt>Deliver by</dt><dd id="cancel-date">—</dd></div>
+                        <div><dt>Pay from</dt><dd id="cancel-from">—</dd></div>
+                    </dl>
+                    <div class="cancel-warning">
+                        <strong>Your bill will still be due</strong>
+                        <p id="cancel-warning-text">Canceling this payment does not change your balance with the payee.</p>
+                    </div>
+                    <div class="cancel-payment-actions">
+                        <button class="danger" id="confirm-cancel" type="button">Remove schedule record</button>
+                        <a href="payment-details.html" id="keep-payment">Keep record</a>
+                    </div>
+                    <p id="cancel-result" class="transfer-status" role="status"></p>
+                </section>
+
+                <aside class="cancel-payment-help">
+                    <h2>After cancellation</h2>
+                    <div class="recipient-note">
+                        <strong>Make actual payments separately</strong>
+                        <p>If you still need to pay this bill, contact your bank or biller before the due date.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const paymentId = new URLSearchParams(window.location.search).get("id");
+        const button = document.querySelector("#confirm-cancel");
+        const status = document.querySelector("#cancel-result");
+        let userId = null;
+        async function loadPayment() {
+            if (!supabase) {
+                status.textContent = "Banking data could not load because the Supabase client is unavailable.";
+                button.disabled = true;
+                return;
+            }
+            if (!paymentId) {
+                status.textContent = "Payment not found. Return to bill pay and select an upcoming payment.";
+                button.disabled = true;
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            userId = sessionData.session.user.id;
+            const { data: payment, error } = await supabase.from("bill_payments")
+                .select("id,payee_id,account_id,amount,deliver_by,status")
+                .eq("id", paymentId).eq("user_id", userId).maybeSingle();
+            if (error || !payment || payment.status !== "scheduled") {
+                status.textContent = error ? `Could not read payment: ${error.message}` : "This payment is unavailable or is no longer scheduled.";
+                button.disabled = true;
+                return;
+            }
+            const [payeeResult, accountResult] = await Promise.all([
+                supabase.from("bill_payees").select("company_name").eq("id", payment.payee_id).eq("user_id", userId).maybeSingle(),
+                supabase.from("anyoneaccounts").select("name,account_number_last4").eq("id", payment.account_id).eq("user_id", userId).maybeSingle()
+            ]);
+            if (payeeResult.error || accountResult.error || !payeeResult.data || !accountResult.data) {
+                const loadError = payeeResult.error || accountResult.error;
+                status.textContent = loadError ? `Could not load payment details: ${loadError.message}` : "Payment details are unavailable.";
+                button.disabled = true;
+                return;
+            }
+            const payee = payeeResult.data.company_name;
+            document.querySelector("#cancel-payee").textContent = payee;
+            document.querySelector("#cancel-amount").textContent =
+                new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(payment.amount));
+            document.querySelector("#cancel-date").textContent = payment.deliver_by;
+            document.querySelector("#cancel-from").textContent =
+                `${accountResult.data.name} ·· ${accountResult.data.account_number_last4 || "----"}`;
+            document.querySelector("#cancel-subtitle").textContent = `Remove the schedule record for ${payee}. This does not cancel payment with the biller.`;
+            document.querySelector("#cancel-warning-text").textContent =
+                `Removing this record does not change your balance with ${payee} or notify the biller.`;
+            document.querySelector("#keep-payment").href = `payment-details.html?id=${encodeURIComponent(payment.id)}`;
+        }
+        button.addEventListener("click", async () => {
+            if (!userId || !paymentId) return;
+            button.disabled = true;
+            const { data: canceledPayment, error } = await supabase.from("bill_payments")
+                .update({ status: "canceled" })
+                .eq("id", paymentId).eq("user_id", userId).eq("status", "scheduled")
+                .select("id").maybeSingle();
+            if (error) {
+                status.textContent = `Could not cancel payment: ${error.message}`;
+                button.disabled = false;
+                return;
+            }
+            if (!canceledPayment) {
+                status.textContent = "This schedule record is no longer active and could not be removed.";
+                button.disabled = false;
+                return;
+            }
+            window.location.href = `payment-canceled.html?id=${encodeURIComponent(paymentId)}`;
+        });
+        loadPayment().catch(error => {
+            console.error("Could not load payment:", error);
+            status.textContent = "Could not load payment. Please refresh and try again.";
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

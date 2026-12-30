@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Review payment</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a class="active" href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Bill pay&nbsp; / &nbsp;<strong>Review payment</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main review-payment-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Review payment</h1>
+                <span>Confirm who you're paying, how much, and when.</span>
+            </section>
+
+            <div class="review-payment-grid">
+                <section class="review-payment-card">
+                    <h2>Review schedule details</h2>
+                    <p>This is a one-time payment.</p>
+                    <p>This portal only saves a schedule record; it will not send money to the payee.</p>
+                    <dl>
+                        <div><dt>Payee</dt><dd id="review-payee">—</dd></div>
+                        <div><dt>Pay from</dt><dd id="review-from">—</dd></div>
+                        <div><dt>Amount</dt><dd id="review-amount">$0.00</dd></div>
+                        <div><dt>Deliver by</dt><dd id="review-date">—</dd></div>
+                    </dl>
+                    <div class="review-payment-actions">
+                        <button id="schedule-payment" type="button">Save schedule record</button>
+                        <a href="schedule-payment.html">Edit payment</a>
+                    </div>
+                    <p id="review-payment-status" class="transfer-status" role="status"></p>
+                </section>
+
+                <aside class="review-payment-help">
+                    <h2>Before you schedule</h2>
+                    <div class="recipient-note">
+                        <strong>Check your available balance</strong>
+                        <p>Make sure you have enough funds when the payment is processed.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const status = document.querySelector("#review-payment-status");
+        const button = document.querySelector("#schedule-payment");
+        const payment = JSON.parse(sessionStorage.getItem("pioneer_pending_payment") || "null");
+        let userId = null;
+
+        async function initializeReview() {
+            if (!supabase) {
+                status.textContent = "Banking data could not load because the Supabase client is unavailable.";
+                button.disabled = true;
+                return;
+            }
+            if (!payment?.payee_id || !payment?.account_id) {
+                status.textContent = "Payment details are missing. Return to bill pay and start again.";
+                button.disabled = true;
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            userId = sessionData.session.user.id;
+            const [payeeResult, accountResult] = await Promise.all([
+                supabase.from("bill_payees").select("company_name,billing_account_last4").eq("id", payment.payee_id).eq("user_id", userId).maybeSingle(),
+                supabase.from("anyoneaccounts").select("name,account_number_last4").eq("id", payment.account_id).eq("user_id", userId).maybeSingle()
+            ]);
+            if (payeeResult.error || accountResult.error || !payeeResult.data || !accountResult.data) {
+                const error = payeeResult.error || accountResult.error;
+                status.textContent = error
+                    ? `Could not verify payment details: ${error.message}`
+                    : "The selected payee or account is no longer available. Return to bill pay and try again.";
+                button.disabled = true;
+                return;
+            }
+            payment.payee = payeeResult.data.company_name;
+            payment.pay_from = `${accountResult.data.name} ·· ${accountResult.data.account_number_last4 || "----"}`;
+            document.querySelector("#review-payee").textContent = payment.payee;
+            document.querySelector("#review-from").textContent = payment.pay_from;
+            document.querySelector("#review-amount").textContent =
+                new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(payment.amount));
+            document.querySelector("#review-date").textContent = payment.deliver_by;
+        }
+
+        button.addEventListener("click", async () => {
+            if (!userId || !payment) {
+                status.textContent = "Payment details could not be verified. Please return to bill pay and try again.";
+                return;
+            }
+            button.disabled = true;
+            status.textContent = "Saving schedule record...";
+            const { data: savedPayment, error } = await supabase.from("bill_payments").insert({
+                user_id: userId,
+                payee_id: payment.payee_id,
+                account_id: payment.account_id,
+                amount: Number(payment.amount),
+                deliver_by: payment.deliver_by
+            }).select("id").single();
+            if (error) {
+                console.error("Could not schedule bill payment:", error.message);
+                status.textContent = `Could not schedule payment: ${error.message}`;
+                button.disabled = false;
+                return;
+            }
+            sessionStorage.removeItem("pioneer_pending_payment");
+            window.location.href = `payment-scheduled.html?id=${encodeURIComponent(savedPayment.id)}`;
+        });
+
+        initializeReview().catch(error => {
+            console.error("Could not verify payment details:", error);
+            status.textContent = "Could not verify payment details. Please refresh and try again.";
+            button.disabled = true;
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

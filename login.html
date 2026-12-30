@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Pioneer Bank</title>
+    <link rel="icon" type="image/png" href="favicon-preview.png">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body data-auth-page="login">
+    <header class="login-topbar">
+        <nav aria-label="Utility navigation">
+            <a href="#">Contact Us</a>
+            <a href="#">Lending</a>
+            <a href="https://web1.secureinternetbank.com/PBI_PBI1151/Launch/312270463/Chat">Chat (Offline)</a>
+            <a href="login.html" aria-current="page">Log In</a>
+            <a href="login.html">Business Log In</a>
+        </nav>
+    </header>
+
+    <main class="login-main">
+        <a class="login-logo" href="./index.html" title="Pioneer Bank home" aria-label="Pioneer Bank home">
+            <img src="Pioneer-Bank-2026-12-27.png" alt="Pioneer Bank">
+        </a>
+
+        <div class="fdic-line">
+            <strong>FDIC</strong>
+            <span>FDIC-Insured - Backed by the full faith and credit of the U.S. Government</span>
+        </div>
+
+        <h1>Log In</h1>
+
+        <form class="login-panel" action="#" method="post">
+            <div class="login-field">
+                <label for="username">Username</label>
+                <div class="password-wrap username-wrap">
+                    <input id="username" name="username" type="text" autocomplete="username" required>
+                    <button class="hide-username" type="button" aria-label="Hide username" title="Hide username" aria-pressed="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="login-field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+
+            <div class="login-actions">
+                <button class="login-submit" type="submit">Log In</button>
+                <a href="forgot-password.html">Forgot password?</a>
+            </div>
+        </form>
+    </main>
+
+    <footer class="login-footer">
+        <nav aria-label="Footer navigation">
+            <a href="#">Help</a>
+            <a href="#">Privacy Policy</a>
+            <a href="about.html">About Pioneer Bank</a>
+            <a href="#">Contact Us</a>
+            <a href="locations-hours.html">Locations</a>
+            <a href="#">Personal Banking</a>
+            <a href="#">Business Banking</a>
+        </nav>
+        <div class="footer-meta">
+            <span class="member-fdic">Member FDIC. Equal Housing Lender <img class="equal-housing-icon" src="Pioneer-Bank-Equal-Housing-Lender-2026-12-27.png" alt="" aria-hidden="true"></span>
+            <span>© 2015-2026 Fiserv, Inc. or its affiliates.</span>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script>
+        const username = document.querySelector('#username');
+        const hideUsername = document.querySelector('.hide-username');
+
+        hideUsername.addEventListener('click', () => {
+            const visible = username.type === 'password';
+            username.type = visible ? 'text' : 'password';
+            hideUsername.setAttribute('aria-pressed', String(visible));
+            const label = visible ? 'Hide username' : 'Show username';
+            hideUsername.setAttribute('aria-label', label);
+            hideUsername.title = label;
+            hideUsername.innerHTML = visible
+                ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+                : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+        });
+    </script>
+</body>
+</html>

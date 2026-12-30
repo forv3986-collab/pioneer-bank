@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Manage payees</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a class="active" href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Bill pay&nbsp; / &nbsp;<strong>Manage payees</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main manage-payees-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Manage payees</h1>
+                <span>Review your saved companies and their payment settings.</span>
+            </section>
+            <p id="saved-payees-status" class="transfer-status" role="alert"></p>
+
+            <div class="manage-payees-grid">
+                <section class="saved-payees-card">
+                    <h2>Saved payees</h2>
+                    <p id="saved-payees-summary">0 active payees</p>
+                    <div id="saved-payees-list" class="saved-payees-list">
+                        <div class="bill-empty">No saved payees.</div>
+                    </div>
+                    <div class="manage-payees-actions">
+                        <a class="primary" href="add-payee.html">Add payee</a>
+                        <a href="bill-pay.html">Back to bill pay</a>
+                    </div>
+                </section>
+
+                <aside class="manage-recurring">
+                    <h2>Manage recurring bills</h2>
+                    <div class="recipient-note">
+                        <strong>Autopay settings</strong>
+                        <p>Select a payee to review or update its autopay settings.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        async function loadPayees() {
+            const status = document.querySelector("#saved-payees-status");
+            if (!supabase) {
+                status.textContent = "Could not connect to the banking database. Please refresh and try again.";
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            const user = sessionData.session.user;
+            const { data: profile, error: profileError } = await supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle();
+            if (profileError) console.error("Could not load profile:", profileError.message);
+            const name = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            if (name) document.querySelector("#profile-name").textContent =
+                String(name).includes("@") ? String(name).split("@")[0] : String(name).split(/\s+/)[0];
+            const { data: payees, error } = await supabase.from("bill_payees")
+                .select("id,company_name,nickname,billing_account_last4")
+                .eq("user_id", user.id).order("company_name").limit(200);
+            if (error) {
+                status.textContent = `Could not load saved payees: ${error.message}. Make sure the bill-pay database setup has been applied.`;
+                return;
+            }
+            const list = document.querySelector("#saved-payees-list");
+            document.querySelector("#saved-payees-summary").textContent = `${payees.length} active ${payees.length === 1 ? "payee" : "payees"}`;
+            if (!payees.length) {
+                list.innerHTML = '<div class="bill-empty">No saved payees.</div>';
+                return;
+            }
+            list.replaceChildren(...payees.map(payee => {
+                const row = document.createElement("div");
+                row.className = "saved-payee-row";
+                const detail = document.createElement("div");
+                const title = document.createElement("strong");
+                title.textContent = payee.company_name;
+                const nickname = document.createElement("span");
+                nickname.textContent = payee.nickname || `•••• ${payee.billing_account_last4}`;
+                detail.append(title, nickname);
+                const actions = document.createElement("nav");
+                actions.className = "saved-payee-row-actions";
+                const detailsLink = document.createElement("a");
+                detailsLink.href = `payee-details.html?id=${encodeURIComponent(payee.id)}`;
+                detailsLink.textContent = "Payee details";
+                const scheduleLink = document.createElement("a");
+                scheduleLink.href = `schedule-payment.html?payee=${encodeURIComponent(payee.id)}`;
+                scheduleLink.textContent = "Schedule payment";
+                actions.append(detailsLink, scheduleLink);
+                row.append(detail, actions);
+                return row;
+            }));
+        }
+        loadPayees().catch(error => {
+            console.error("Could not load saved payees:", error);
+            document.querySelector("#saved-payees-status").textContent = "Could not load saved payees. Please refresh and try again.";
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

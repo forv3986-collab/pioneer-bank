@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Schedule payment</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a class="active" href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Bill pay&nbsp; / &nbsp;<strong>Schedule payment</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main schedule-payment-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Schedule payment</h1>
+                <span>Save a schedule record. This portal does not send funds to payees.</span>
+            </section>
+
+            <div class="schedule-payment-grid">
+                <form class="schedule-payment-form" id="schedule-payment-form">
+                    <h2>Payment details</h2>
+                    <p>Review all details before continuing.</p>
+
+                    <label for="payment-payee">Payee</label>
+                    <select id="payment-payee" name="payee" required>
+                        <option value="">Select a payee</option>
+                    </select>
+                    <p class="schedule-payment-add-payee">Don't see your payee? <a href="add-payee.html">Add a payee</a></p>
+
+                    <label for="payment-from">Pay from</label>
+                    <select id="payment-from" name="pay_from" required></select>
+
+                    <label for="payment-amount">Amount</label>
+                    <input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="$0.00" required>
+
+                    <label for="payment-date">Deliver by</label>
+                    <input id="payment-date" name="deliver_by" type="date" required>
+
+                    <p id="schedule-payment-status" class="transfer-status" role="alert"></p>
+                    <div class="schedule-payment-actions">
+                        <button class="primary" type="submit">Continue to review</button>
+                        <a href="bill-pay.html">Cancel</a>
+                    </div>
+                </form>
+
+                <aside class="schedule-payment-help">
+                    <h2>Before you continue</h2>
+                    <div class="recipient-note">
+                        <strong>Allow time for delivery</strong>
+                        <p>Choose a delivery date that gives the payee enough time to receive your payment.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const payeeSelect = document.querySelector("#payment-payee");
+        const fromSelect = document.querySelector("#payment-from");
+        const dateInput = document.querySelector("#payment-date");
+        const status = document.querySelector("#schedule-payment-status");
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.min = [
+            tomorrow.getFullYear(),
+            String(tomorrow.getMonth() + 1).padStart(2, "0"),
+            String(tomorrow.getDate()).padStart(2, "0")
+        ].join("-");
+        dateInput.value = dateInput.min;
+
+        async function initializePage() {
+            if (!supabase) {
+                status.textContent = "Banking data could not load. Open this site through localhost or its deployed URL (not file://), and allow cdn.jsdelivr.net.";
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            const user = sessionData.session.user;
+            const { data: profile, error: profileError } = await supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle();
+            if (profileError) console.error("Could not load profile:", profileError.message);
+            const name = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            if (name) document.querySelector("#profile-name").textContent =
+                String(name).includes("@") ? String(name).split("@")[0] : String(name).split(/\s+/)[0];
+
+            const [payeeResult, accountResult] = await Promise.all([
+                supabase.from("bill_payees").select("id,company_name,billing_account_last4").eq("user_id", user.id).order("company_name").limit(200),
+                supabase.from("anyoneaccounts").select("id,name,account_number_last4").eq("user_id", user.id).order("name").limit(100)
+            ]);
+            if (payeeResult.error || accountResult.error) {
+                const error = payeeResult.error || accountResult.error;
+                status.textContent = `Could not load your payees or accounts: ${error.message}. Make sure the bill-pay database setup has been applied.`;
+                return;
+            }
+            const payees = payeeResult.data || [];
+            for (const payee of payees) {
+                const option = document.createElement("option");
+                option.value = payee.id;
+                option.textContent = `${payee.company_name} ·· ${payee.billing_account_last4}`;
+                payeeSelect.append(option);
+            }
+            const requestedPayeeId = new URLSearchParams(window.location.search).get("payee")
+                || sessionStorage.getItem("pioneer_recent_payee_id");
+            if (requestedPayeeId && payees.some(payee => payee.id === requestedPayeeId)) {
+                payeeSelect.value = requestedPayeeId;
+                sessionStorage.removeItem("pioneer_recent_payee_id");
+            }
+            if (!payees.length) status.textContent = "Add a payee before scheduling a payment.";
+
+            const accounts = accountResult.data || [];
+            fromSelect.replaceChildren();
+            for (const account of accounts) {
+                const option = document.createElement("option");
+                option.value = account.id;
+                option.textContent = `${account.name} ·· ${account.account_number_last4 || "----"}`;
+                fromSelect.append(option);
+            }
+            if (!accounts.length) {
+                status.textContent = "No eligible account found. Add or contact support about your account before scheduling.";
+                fromSelect.add(new Option("No accounts available", ""));
+            }
+        }
+
+        document.querySelector("#schedule-payment-form").addEventListener("submit", event => {
+            event.preventDefault();
+            const amount = Number(document.querySelector("#payment-amount").value);
+            if (!supabase) {
+                status.textContent = "Banking data could not load. Open this site through localhost or its deployed URL (not file://), and allow cdn.jsdelivr.net.";
+                return;
+            }
+            if (!payeeSelect.value) {
+                status.textContent = "Select a saved payee.";
+                return;
+            }
+            if (!Number.isFinite(amount) || amount <= 0) {
+                status.textContent = "Enter a valid amount.";
+                return;
+            }
+            if (!fromSelect.value || !dateInput.value || dateInput.value < dateInput.min) {
+                status.textContent = "Choose an eligible account and a valid future delivery date.";
+                return;
+            }
+            sessionStorage.setItem("pioneer_pending_payment", JSON.stringify({
+                payee_id: payeeSelect.value,
+                account_id: fromSelect.value,
+                amount,
+                deliver_by: dateInput.value
+            }));
+            window.location.href = "review-payment.html";
+        });
+
+        initializePage().catch(error => {
+            console.error("Could not initialize payment scheduling:", error);
+            status.textContent = "Could not load the payment form. Please refresh the page and try again.";
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Statements</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a class="active" href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;<strong id="statement-page-title">Statements</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main statements-main">
+            <p id="statement-data-status" class="database-status" role="alert"></p>
+            <div class="statement-toolbar">
+                <div>
+                    <p>YOUR MONEY</p>
+                    <h1 id="statement-heading">Statements</h1>
+                </div>
+                <button id="print-statement" type="button">Print / Save PDF</button>
+            </div>
+
+            <section class="statement-sheet" id="statement-sheet">
+                <header class="statement-sheet-header">
+                    <div class="statement-seal" aria-label="Pioneer Bank">
+                        <span>PIONEER</span>
+                        <strong>PB</strong>
+                        <small>BANK</small>
+                    </div>
+                    <div class="statement-bank">
+                        <strong>Pioneer Bank</strong>
+                        <span>Your Community Bank</span>
+                    </div>
+                    <div class="statement-period">
+                        <strong id="statement-report-title">Account Statement</strong>
+                        <span id="statement-period">Statement period</span>
+                    </div>
+                </header>
+
+                <section class="statement-account">
+                    <div>
+                        <span>Account holder</span>
+                        <strong id="statement-holder">—</strong>
+                    </div>
+                    <div>
+                        <span>Account</span>
+                        <strong id="statement-account">—</strong>
+                    </div>
+                    <div>
+                        <span>Account number</span>
+                        <strong id="statement-number">•••• ••••</strong>
+                    </div>
+                </section>
+
+                <section class="statement-summary">
+                    <div><span id="beginning-label">Beginning balance</span><strong id="beginning-balance">$0.00</strong></div>
+                    <div><span>Deposits and credits</span><strong id="statement-credits">$0.00</strong></div>
+                    <div><span>Withdrawals and debits</span><strong id="statement-debits">$0.00</strong></div>
+                    <div><span id="ending-label">Ending balance</span><strong id="ending-balance">$0.00</strong></div>
+                </section>
+
+                <section class="statement-transactions">
+                    <h2>Transaction detail</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th><th>Description</th><th>Category</th>
+                                <th id="statement-account-header" hidden>Account</th><th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statement-rows">
+                            <tr><td colspan="4" class="statement-empty">No statement transactions available.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const params = new URLSearchParams(window.location.search);
+        const transactionReport = params.get("report") === "transactions";
+
+        function money(value) {
+            return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
+        }
+        function dateText(value) {
+            return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+        }
+
+        if (transactionReport) {
+            document.title = "Pioneer Bank - Transactions";
+            document.querySelector("#statement-page-title").textContent = "Transactions";
+            document.querySelector("#statement-heading").textContent = "Transactions";
+            document.querySelector("#statement-report-title").textContent = "Transaction activity";
+            document.querySelector("#statement-account-header").hidden = false;
+            document.querySelector("#beginning-label").textContent = "Transactions";
+            document.querySelector("#ending-label").textContent = "Net activity";
+        }
+
+        async function loadStatement() {
+            if (!supabase) {
+                document.querySelector("#statement-data-status").textContent = "Banking data could not load because the Supabase client is unavailable.";
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            const user = sessionData.session.user;
+            const { data: profile } = await supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle();
+            const name = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            document.querySelector("#profile-name").textContent =
+                name ? (String(name).includes("@") ? String(name).split("@")[0] : String(name).split(/\s+/)[0]) : "Profile";
+            document.querySelector("#statement-holder").textContent = profile?.full_name || name || "—";
+
+            const { data: accounts, error: accountError } = await supabase
+                .from("anyoneaccounts")
+                .select("id,name,account_type,account_number_last4,balance")
+                .eq("user_id", user.id)
+                .order("name");
+            if (accountError) {
+                console.error("Could not load statement account:", accountError.message);
+                document.querySelector("#statement-data-status").textContent = `Could not load statement account: ${accountError.message}`;
+                return;
+            }
+            const accountRows = accounts || [];
+            const accountFilter = params.get("account") || "";
+            const account = transactionReport && accountFilter
+                ? accountRows.find(item => item.id === accountFilter)
+                : accountRows[0];
+            if (transactionReport && accountFilter && !account) {
+                document.querySelector("#statement-data-status").textContent = "The selected account is unavailable.";
+                return;
+            }
+            if (account) {
+                document.querySelector("#statement-account").textContent =
+                    transactionReport && !accountFilter ? "All accounts" : account.name || "Account";
+                document.querySelector("#statement-number").textContent =
+                    transactionReport && !accountFilter
+                        ? (accountRows.length > 1 ? "Multiple accounts" : `•••• ${account.account_number_last4 || "----"}`)
+                        : `•••• ${account.account_number_last4 || "----"}`;
+                if (!transactionReport) document.querySelector("#ending-balance").textContent = money(account.balance);
+            } else if (transactionReport) {
+                document.querySelector("#statement-account").textContent = "All accounts";
+                document.querySelector("#statement-number").textContent = "—";
+            }
+
+            if (!account && !transactionReport) {
+                document.querySelector("#statement-data-status").textContent = "No account is available for this user.";
+                return;
+            }
+            let transactionQuery = supabase
+                .from("transactions")
+                .select("account_id,transaction_date,description,category,amount")
+                .eq("user_id", user.id);
+            if (!transactionReport) transactionQuery = transactionQuery.eq("account_id", account.id);
+            else if (accountFilter) transactionQuery = transactionQuery.eq("account_id", accountFilter);
+            if (transactionReport && params.get("category")) {
+                transactionQuery = transactionQuery.eq("category", params.get("category"));
+            }
+            const { data: rows, error: transactionError } = await transactionQuery
+                .order("transaction_date", { ascending: false });
+            if (transactionError) {
+                console.error("Could not load statement transactions:", transactionError.message);
+                document.querySelector("#statement-data-status").textContent = `Could not load statement transactions: ${transactionError.message}`;
+                return;
+            }
+            let transactions = rows || [];
+            if (transactionReport) {
+                const search = (params.get("search") || "").trim().toLowerCase();
+                const dateFilter = params.get("date") || "";
+                let cutoff = null;
+                if (dateFilter === "year") cutoff = new Date(new Date().getFullYear(), 0, 1);
+                if (dateFilter === "30" || dateFilter === "90") {
+                    cutoff = new Date(Date.now() - Number(dateFilter) * 86400000);
+                }
+                const accountsById = new Map(accountRows.map(item => [item.id, item]));
+                transactions = transactions.filter(row => {
+                    const matchesSearch = !search ||
+                        [row.description, row.category, accountsById.get(row.account_id)?.name]
+                            .some(value => String(value || "").toLowerCase().includes(search));
+                    const matchesDate = !cutoff || new Date(row.transaction_date) >= cutoff;
+                    return matchesSearch && matchesDate;
+                });
+
+                const dateLabel = dateFilter === "year" ? "This year"
+                    : dateFilter === "30" ? "Last 30 days"
+                    : dateFilter === "90" ? "Last 90 days"
+                    : "All dates";
+                const periodParts = [dateLabel];
+                if (params.get("category")) periodParts.push(params.get("category"));
+                if (search) periodParts.push(`Search: ${params.get("search").trim()}`);
+                document.querySelector("#statement-period").textContent = periodParts.join(" · ");
+
+                document.querySelector("#beginning-balance").textContent = String(transactions.length);
+                const netActivity = transactions.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+                document.querySelector("#ending-balance").textContent = money(netActivity);
+            }
+            if (transactions.length) {
+                const accountsById = new Map((accounts || []).map(item => [item.id, item]));
+                document.querySelector("#statement-rows").replaceChildren(...transactions.map(row => {
+                    const tableRow = document.createElement("tr");
+                    const values = [dateText(row.transaction_date), row.description || "Transaction", row.category || "—"];
+                    const labels = ["Date", "Description", "Category"];
+                    if (transactionReport) {
+                        values.push(accountsById.get(row.account_id)?.name || "Account");
+                        labels.push("Account");
+                    }
+                    values.push(money(row.amount));
+                    labels.push("Amount");
+                    tableRow.replaceChildren(...values.map((value, index) => {
+                        const cell = document.createElement("td");
+                        cell.dataset.label = labels[index];
+                        cell.textContent = value;
+                        return cell;
+                    }));
+                    return tableRow;
+                }));
+                const credits = transactions.filter(row => Number(row.amount) > 0).reduce((sum, row) => sum + Number(row.amount), 0);
+                const debits = transactions.filter(row => Number(row.amount) < 0).reduce((sum, row) => sum + Math.abs(Number(row.amount)), 0);
+                document.querySelector("#statement-credits").textContent = money(credits);
+                document.querySelector("#statement-debits").textContent = money(debits);
+            } else {
+                document.querySelector("#statement-rows").innerHTML =
+                    `<tr><td colspan="${transactionReport ? 5 : 4}" class="statement-empty">No statement transactions available.</td></tr>`;
+                document.querySelector("#statement-credits").textContent = money(0);
+                document.querySelector("#statement-debits").textContent = money(0);
+                if (transactionReport) {
+                    document.querySelector("#beginning-balance").textContent = "0";
+                    document.querySelector("#ending-balance").textContent = money(0);
+                }
+            }
+
+            if (transactionReport && params.get("print") === "1") {
+                window.setTimeout(() => window.print(), 300);
+            }
+        }
+
+        document.querySelector("#print-statement").addEventListener("click", () => window.print());
+        document.querySelector("#logout")?.addEventListener("click", async () => {
+            if (supabase) await supabase.auth.signOut();
+            window.location.href = "login.html";
+        });
+        loadStatement();
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Cards</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a class="active" href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;<strong>Cards</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name">Loading...</span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main cards-main" aria-busy="true">
+            <section class="accounts-heading">
+                <p>YOUR MONEY</p>
+                <h1>Cards</h1>
+                <span>View cards linked to your accounts.</span>
+            </section>
+            <p id="cards-status" class="database-status is-loading" role="status" aria-live="polite">Loading your cards...</p>
+
+            <div class="cards-layout" id="cards-layout" hidden>
+                <section class="card-overview">
+                    <h2>Linked card details</h2>
+                    <p id="card-account-label">Loading linked account...</p>
+                    <label for="card-select">Choose a card</label>
+                    <select id="card-select" disabled>
+                        <option>Loading cards...</option>
+                    </select>
+
+                    <div class="card-overview-footer">
+                        <span id="card-ending-label"></span>
+                    </div>
+                </section>
+
+                <section class="card-controls">
+                    <h2>Card controls</h2>
+                    <p>Card security controls are not connected to this portal.</p>
+                    <div class="card-control-row">
+                        <div><strong>Freeze card</strong><span>Temporarily block new purchases.</span></div>
+                        <button type="button" disabled>Unavailable</button>
+                    </div>
+                    <div class="card-control-row">
+                        <div><strong>Change PIN</strong><span>PIN changes require a secure card service.</span></div>
+                        <button type="button" disabled>Unavailable</button>
+                    </div>
+                    <div class="card-control-row">
+                        <div><strong>Spending limits</strong><span>Card limits are not stored in the account table.</span></div>
+                        <button type="button" disabled>Unavailable</button>
+                    </div>
+                    <div class="card-control-row">
+                        <div><strong>Replace card</strong><span>Replacement requests are not connected.</span></div>
+                        <button type="button" disabled>Unavailable</button>
+                    </div>
+                    <div class="card-control-row">
+                        <div><strong>Remove card</strong><span>Card removal is not connected.</span></div>
+                        <button id="review-card-removal" type="button" disabled>Review</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const main = document.querySelector(".cards-main");
+        const status = document.querySelector("#cards-status");
+        const cardSelect = document.querySelector("#card-select");
+        let cards = [];
+
+        function finishLoading() {
+            main.setAttribute("aria-busy", "false");
+            status.classList.remove("is-loading");
+        }
+
+        function renderSelectedCard() {
+            const card = cards.find(item => item.id === cardSelect.value);
+            if (!card) return;
+            const ending = String(card.card_last4 || "").slice(-4);
+            const removeButton = document.querySelector("#review-card-removal");
+            removeButton.disabled = false;
+            removeButton.onclick = () => {
+                window.location.href = `remove-card.html?id=${encodeURIComponent(card.id)}`;
+            };
+            document.querySelector("#card-account-label").textContent =
+                `Linked to ${card.name || "Account"} ·· ${card.account_number_last4 || "----"}`;
+            document.querySelector("#card-ending-label").textContent = `Card ending ${ending}`;
+        }
+
+        async function loadCards() {
+            if (!supabase) {
+                status.textContent = "Banking data could not load because the Supabase client is unavailable.";
+                finishLoading();
+                return;
+            }
+            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError) {
+                status.textContent = `Could not verify your session: ${sessionError.message}`;
+                finishLoading();
+                return;
+            }
+            if (!sessionData.session) {
+                window.location.href = "login.html";
+                return;
+            }
+            const user = sessionData.session.user;
+            const [profileResult, accountResult] = await Promise.all([
+                supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle(),
+                supabase.from("anyoneaccounts")
+                    .select("id,name,account_type,account_number_last4,card_last4")
+                    .eq("user_id", user.id)
+                    .order("name")
+            ]);
+            if (profileResult.error) console.error("Could not load profile:", profileResult.error.message);
+            const profile = profileResult.data;
+            const profileName = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            if (profileName) {
+                document.querySelector("#profile-name").textContent =
+                    String(profileName).includes("@") ? String(profileName).split("@")[0] : String(profileName).split(/\s+/)[0];
+            }
+            if (accountResult.error) {
+                console.error("Could not load linked cards:", accountResult.error.message);
+                status.textContent = `Could not load cards: ${accountResult.error.message}`;
+                cardSelect.replaceChildren(new Option("Cards unavailable", ""));
+                finishLoading();
+                return;
+            }
+            cards = (accountResult.data || []).filter(account => /^\d{4}$/.test(String(account.card_last4 || "")));
+            if (!cards.length) {
+                status.textContent = "No linked card endings are available for this user.";
+                cardSelect.replaceChildren(new Option("No cards available", ""));
+                finishLoading();
+                return;
+            }
+            cardSelect.replaceChildren(...cards.map(card =>
+                new Option(`${card.name || "Account"} ·· ${card.card_last4}`, card.id)
+            ));
+            cardSelect.disabled = false;
+            document.querySelector("#cards-layout").hidden = false;
+            cardSelect.addEventListener("change", renderSelectedCard);
+            status.textContent = "";
+            renderSelectedCard();
+            finishLoading();
+        }
+
+        loadCards().catch(error => {
+            console.error("Could not load cards:", error);
+            status.textContent = `Could not load cards: ${error.message || "Unexpected error."}`;
+            cardSelect.replaceChildren(new Option("Cards unavailable", ""));
+            finishLoading();
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

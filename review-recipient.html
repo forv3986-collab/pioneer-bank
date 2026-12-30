@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Review recipient</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a class="active" href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Transfers&nbsp; / &nbsp;<strong>Review recipient</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main review-recipient-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Review recipient</h1>
+                <span>Check the information before saving this recipient.</span>
+            </section>
+
+            <div class="review-recipient-grid">
+                <section class="review-recipient-card">
+                    <h2>Confirm recipient details</h2>
+                    <p>Adding a recipient does not send money.</p>
+                    <dl>
+                        <div><dt>Recipient</dt><dd id="review-name">—</dd></div>
+                        <div><dt>Routing number</dt><dd id="review-routing">•••• ••••</dd></div>
+                        <div><dt>Account number</dt><dd id="review-account">•••• ••••</dd></div>
+                        <div><dt>Account type</dt><dd id="review-type">—</dd></div>
+                    </dl>
+                    <div class="review-recipient-actions">
+                        <button id="save-recipient" type="button">Save recipient</button>
+                        <a href="add-recipient.html">Edit details</a>
+                    </div>
+                    <p id="review-status" class="transfer-status" role="status"></p>
+                </section>
+
+                <aside class="review-recipient-help">
+                    <h2>Double-check the account</h2>
+                    <div class="recipient-note">
+                        <strong>Make sure it belongs to the intended person</strong>
+                        <p>Use the details they provided directly. If anything looks unfamiliar, go back and edit the information.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const recipient = JSON.parse(sessionStorage.getItem("pioneer_pending_recipient") || "{}");
+        function mask(value) {
+            const text = String(value || "");
+            return text ? `•••• ${text.slice(-4)}` : "•••• ••••";
+        }
+        document.querySelector("#review-name").textContent = recipient.full_name || "—";
+        document.querySelector("#review-routing").textContent = mask(recipient.routing_number);
+        document.querySelector("#review-account").textContent = mask(recipient.account_number);
+        document.querySelector("#review-type").textContent = recipient.account_type || "—";
+
+        document.querySelector("#save-recipient").addEventListener("click", async event => {
+            const status = document.querySelector("#review-status");
+            if (!recipient.full_name) {
+                status.textContent = "Recipient details unavailable.";
+                return;
+            }
+            if (!supabase) {
+                status.textContent = "Could not connect to the database. Please refresh and try again.";
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) {
+                window.location.href = "login.html";
+                return;
+            }
+            const accountNumber = String(recipient.account_number || "");
+            const button = event.currentTarget;
+            button.disabled = true;
+            const { data: savedRecipient, error } = await supabase.from("transfer_recipients").insert({
+                owner_user_id: sessionData.session.user.id,
+                full_name: recipient.full_name,
+                routing_number: recipient.routing_number,
+                account_type: recipient.account_type || "Checking",
+                account_number_last4: accountNumber.slice(-4),
+                account_number: accountNumber
+            }).select("id").single();
+            if (error) {
+                console.error("Could not save recipient:", error.message);
+                status.textContent = `Could not save recipient: ${error.message}`;
+                button.disabled = false;
+                return;
+            }
+            sessionStorage.setItem("pioneer_recent_recipient_id", savedRecipient.id);
+            sessionStorage.removeItem("pioneer_pending_recipient");
+            window.location.href = "recipient-added.html";
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

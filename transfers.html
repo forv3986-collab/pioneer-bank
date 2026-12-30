@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Transfers</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a class="active" href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;<strong>Transfers</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main transfers-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Transfers</h1>
+                <span>Move money between accounts or send it to someone else.</span>
+            </section>
+
+            <div class="transfer-tabs" role="tablist" aria-label="Transfer type">
+                <button class="active" type="button" role="tab" aria-selected="true" data-transfer-tab="accounts">Between my accounts</button>
+                <button type="button" role="tab" aria-selected="false" data-transfer-tab="person">To another person</button>
+                <button type="button" role="tab" aria-selected="false" data-transfer-tab="history">Transfer history</button>
+            </div>
+            <p id="transfers-data-status" class="database-status" role="alert"></p>
+
+            <div class="transfer-grid" id="between-accounts-view">
+                <form class="transfer-form" id="transfer-form">
+                    <h2>New transfer</h2>
+                    <p>Transfer between your own accounts in the Supabase ledger. This does not move external bank funds.</p>
+
+                    <label for="from-account">From account</label>
+                    <select id="from-account" name="from_account"></select>
+
+                    <label for="to-account">To account</label>
+                    <select id="to-account" name="to_account"></select>
+
+                    <div class="transfer-fields">
+                        <div>
+                            <label for="transfer-amount">Amount</label>
+                            <input id="transfer-amount" name="amount" type="number" min="0.01" step="0.01" value="">
+                        </div>
+                        <div>
+                            <label for="send-date">Send date</label>
+                            <select id="send-date" name="send_date">
+                                <option value="today">Today (immediate)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label for="transfer-memo">Memo (optional)</label>
+                    <input id="transfer-memo" name="memo" type="text" maxlength="140" value="">
+
+                    <div class="transfer-actions">
+                        <button class="primary" type="submit">Transfer between my accounts</button>
+                        <button type="reset">Cancel</button>
+                    </div>
+                    <p id="transfer-status" class="transfer-status" role="status"></p>
+                </form>
+
+                <aside class="transfer-summary">
+                    <h2>Transfer summary</h2>
+                    <dl>
+                        <div><dt>Amount</dt><dd id="summary-amount">$0.00</dd></div>
+                        <div><dt>Transfer fee</dt><dd>$0.00</dd></div>
+                        <div><dt>When</dt><dd id="summary-date">Today</dd></div>
+                        <div><dt>Total debit</dt><dd id="summary-total">$0.00</dd></div>
+                    </dl>
+                    <div class="transfer-note">
+                        <strong>♢ Between Pioneer accounts</strong>
+                        <p>Transfers update the Supabase ledger only; they do not send money through a bank network.</p>
+                    </div>
+                </aside>
+            </div>
+
+            <section class="last-transfer" id="last-transfer-section">
+                <div>
+                    <strong>Last transfer</strong>
+                    <span id="last-transfer-description">No transfer history</span>
+                </div>
+                <strong id="last-transfer-amount">$0.00</strong>
+                <span class="completed" id="last-transfer-status">No transfers</span>
+            </section>
+
+            <section class="transfer-history-panel" id="transfer-history-panel" hidden>
+                <h2>Recent transfers</h2>
+                <p>Transfers between your Pioneer accounts.</p>
+                <label for="history-date-range">Date range</label>
+                <select id="history-date-range">
+                    <option value="30" selected>Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="all">All activity</option>
+                </select>
+                <div class="transfer-history-table">
+                    <div class="transfer-history-head">
+                        <span>Date</span><span>Transfer</span><span>Amount</span><span>Status</span>
+                    </div>
+                    <div id="transfer-history-rows">
+                        <div class="transfer-history-empty">Loading transfer history...</div>
+                    </div>
+                </div>
+                <button type="button" class="new-transfer-button" id="history-new-transfer">New transfer</button>
+            </section>
+
+            <div class="transfer-grid person-transfer-grid" id="person-transfer-view" hidden>
+                <form class="transfer-form" id="person-transfer-form">
+                    <h2>Transfer details</h2>
+                    <p>Transfers cannot be submitted from this portal.</p>
+
+                    <label for="person-from-account">From account</label>
+                    <select id="person-from-account" name="from_account"></select>
+
+                    <label for="person-recipient">Recipient</label>
+                    <select id="person-recipient" name="recipient">
+                        <option value="">Select a recipient</option>
+                    </select>
+
+                    <label for="person-amount">Amount</label>
+                    <input id="person-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="$0.00">
+
+                    <label for="person-send-date">Send date</label>
+                    <select id="person-send-date" name="send_date">
+                        <option value="today">Today</option>
+                        <option value="tomorrow">Tomorrow</option>
+                    </select>
+
+                    <label for="person-memo">Memo (optional)</label>
+                    <input id="person-memo" name="memo" type="text" placeholder="Add a note for your records">
+
+                    <div class="transfer-actions">
+                        <button class="primary" type="submit">Check transfer availability</button>
+                        <button type="reset">Cancel</button>
+                    </div>
+                    <p id="person-status" class="transfer-status" role="status"></p>
+                </form>
+
+                <aside class="recipient-details">
+                    <h2>Recipient details</h2>
+                    <p>Select a saved recipient or add someone new.</p>
+                    <a class="add-recipient-link" id="add-recipient" href="add-recipient.html">Add recipient</a>
+                    <div class="recipient-note">
+                        <strong>Double-check the recipient</strong>
+                        <p>Only send money to someone you know. Confirm their details before you submit.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="transfers-tabs.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        let accounts = [];
+        let transferRows = [];
+
+        function money(value) {
+            return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
+        }
+
+        function shortDate(value) {
+            return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
+                .format(new Date(`${String(value).slice(0, 10)}T00:00:00`));
+        }
+
+        function optionLabel(account) {
+            return `${account.name || "Account"} •• ${account.account_number_last4 || "----"} · ${money(account.balance)}`;
+        }
+
+        function renderTransferHistory() {
+            const range = document.querySelector("#history-date-range").value;
+            const cutoff = range === "all" ? null : new Date(Date.now() - Number(range) * 86400000);
+            const rows = transferRows.filter(row =>
+                !cutoff || new Date(`${String(row.transaction_date).slice(0, 10)}T00:00:00`) >= cutoff
+            );
+            const container = document.querySelector("#transfer-history-rows");
+            if (!rows.length) {
+                container.innerHTML = '<div class="transfer-history-empty">No transfer activity found for this period.</div>';
+                document.querySelector("#last-transfer-description").textContent = "No transfer activity";
+                document.querySelector("#last-transfer-amount").textContent = money(0);
+                document.querySelector("#last-transfer-status").textContent = "No transfers";
+                return;
+            }
+
+            container.replaceChildren(...rows.map(row => {
+                const item = document.createElement("div");
+                item.className = "transfer-history-row";
+                const date = document.createElement("span");
+                date.dataset.label = "Date";
+                date.textContent = shortDate(row.transaction_date);
+                const description = document.createElement("span");
+                description.dataset.label = "Transfer";
+                description.textContent = row.description || "Transfer";
+                const amount = document.createElement("strong");
+                amount.dataset.label = "Amount";
+                amount.textContent = money(row.amount);
+                const posted = document.createElement("span");
+                posted.className = "completed";
+                posted.dataset.label = "Status";
+                posted.textContent = "Posted";
+                item.append(date, description, amount, posted);
+                return item;
+            }));
+
+            document.querySelector("#last-transfer-description").textContent =
+                rows[0].description || "Transfer";
+            document.querySelector("#last-transfer-amount").textContent = money(rows[0].amount);
+            document.querySelector("#last-transfer-status").textContent = "Posted";
+        }
+
+        function updateSummary() {
+            const amount = Number(document.querySelector("#transfer-amount").value || 0);
+            document.querySelector("#summary-amount").textContent = money(amount);
+            document.querySelector("#summary-total").textContent = money(amount);
+            document.querySelector("#summary-date").textContent = "Today";
+        }
+
+        async function loadAccounts() {
+            const status = document.querySelector("#transfers-data-status");
+            if (!supabase) {
+                status.textContent = "Banking data could not load. Open this site through localhost or its deployed URL and allow the Supabase client.";
+                return;
+            }
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (!sessionData.session) { window.location.href = "login.html"; return; }
+            const user = sessionData.session.user;
+            const { data: profile } = await supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle();
+            const name = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            if (name) document.querySelector("#profile-name").textContent =
+                String(name).includes("@") ? String(name).split("@")[0] : String(name).split(/\s+/)[0];
+
+            const { data: accountData, error: accountError } = await supabase
+                .from("anyoneaccounts")
+                .select("id,name,account_number_last4,balance")
+                .eq("user_id", user.id)
+                .order("name");
+            if (accountError) {
+                console.error("Could not load accounts:", accountError.message);
+                status.textContent = `Could not load accounts: ${accountError.message}`;
+            } else {
+                accounts = accountData || [];
+                if (!accounts.length) {
+                    status.textContent = "No accounts are available for this user.";
+                } else {
+                    for (const selector of ["#from-account", "#to-account", "#person-from-account"]) {
+                        const select = document.querySelector(selector);
+                        select.replaceChildren(...accounts.map(account => new Option(optionLabel(account), account.id)));
+                    }
+                    if (accounts.length > 1) document.querySelector("#to-account").selectedIndex = 1;
+                }
+            }
+
+            const [recipientResult, transferResult, transactionResult] = await Promise.all([
+                supabase.from("transfer_recipients")
+                    .select("id,full_name,account_type,account_number_last4")
+                    .order("full_name").limit(200),
+                supabase.from("internal_transfers")
+                    .select("id,from_account_id,to_account_id,amount,memo,created_at")
+                    .eq("user_id", user.id)
+                    .order("created_at", { ascending: false }).limit(1000),
+                supabase.from("transactions")
+                    .select("id,account_id,description,category,amount,transaction_date")
+                    .eq("user_id", user.id)
+                    .is("transfer_id", null)
+                    .or("category.ilike.%transfer%,description.ilike.%transfer%")
+                    .order("transaction_date", { ascending: false }).limit(1000)
+            ]);
+            if (recipientResult.error) {
+                console.error("Could not load saved recipients:", recipientResult.error.message);
+                status.textContent = `Could not load saved recipients: ${recipientResult.error.message}`;
+            } else {
+                const recipientSelect = document.querySelector("#person-recipient");
+                const recipients = recipientResult.data || [];
+                recipientSelect.replaceChildren(new Option(
+                    recipients.length ? "Select a recipient" : "No saved recipients",
+                    ""
+                ), ...recipients.map(recipient => new Option(
+                    `${recipient.full_name} ·· ${recipient.account_number_last4 || "----"}`,
+                    recipient.id
+                )));
+                const recentRecipientId = sessionStorage.getItem("pioneer_recent_recipient_id");
+                if (recentRecipientId && recipients.some(recipient => recipient.id === recentRecipientId)) {
+                    recipientSelect.value = recentRecipientId;
+                    sessionStorage.removeItem("pioneer_recent_recipient_id");
+                }
+            }
+            if (transferResult.error && transactionResult.error) {
+                console.error("Could not load transfer history:", transferResult.error.message, transactionResult.error.message);
+                status.textContent = `Could not load transfer history: ${transferResult.error.message}`;
+                document.querySelector("#transfer-history-rows").textContent = "Transfer history could not be loaded.";
+                return;
+            }
+            if (transferResult.error) {
+                console.error("Could not load internal transfers:", transferResult.error.message);
+                status.textContent = `Could not load internal transfers: ${transferResult.error.message}`;
+            }
+            if (transactionResult.error) {
+                console.error("Could not load transfer activity:", transactionResult.error.message);
+                status.textContent = `Could not load transfer activity: ${transactionResult.error.message}`;
+            }
+            const accountsById = new Map(accounts.map(account => [account.id, account]));
+            const internalRows = (transferResult.data || []).map(row => ({
+                transaction_date: row.created_at,
+                description: `${accountsById.get(row.from_account_id)?.name || "Account"} → ${accountsById.get(row.to_account_id)?.name || "Account"}${row.memo ? ` · ${row.memo}` : ""}`,
+                amount: row.amount
+            }));
+            const legacyRows = transactionResult.error ? [] : transactionResult.data || [];
+            transferRows = [...internalRows, ...legacyRows].sort((left, right) =>
+                String(right.transaction_date).localeCompare(String(left.transaction_date))
+            );
+            renderTransferHistory();
+        }
+
+        document.querySelector("#transfer-amount").addEventListener("input", updateSummary);
+        document.querySelector("#send-date").addEventListener("change", updateSummary);
+        document.querySelector("#transfer-form").addEventListener("submit", async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submitButton = form.querySelector("button[type='submit']");
+            const transferStatus = document.querySelector("#transfer-status");
+            const amount = Number(document.querySelector("#transfer-amount").value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                transferStatus.textContent = "Enter an amount.";
+                return;
+            }
+            if (document.querySelector("#from-account").value === document.querySelector("#to-account").value) {
+                transferStatus.textContent = "Choose two different accounts.";
+                return;
+            }
+            if (!supabase) {
+                transferStatus.textContent = "The Supabase client is unavailable; no transfer was made.";
+                return;
+            }
+            submitButton.disabled = true;
+            transferStatus.textContent = "Submitting internal ledger transfer...";
+            try {
+                const { data: transferId, error } = await supabase.rpc("transfer_between_accounts", {
+                    p_from_account_id: document.querySelector("#from-account").value,
+                    p_to_account_id: document.querySelector("#to-account").value,
+                    p_amount: amount,
+                    p_memo: document.querySelector("#transfer-memo").value.trim() || null
+                });
+                if (error) {
+                    transferStatus.textContent = `Transfer failed: ${error.message}`;
+                    return;
+                }
+                transferStatus.textContent =
+                    `Internal ledger transfer posted${transferId ? ` (reference ${transferId})` : ""}. No external bank funds were moved.`;
+                form.reset();
+                await loadAccounts();
+            } catch (error) {
+                console.error("Could not complete internal transfer:", error);
+                transferStatus.textContent = `Transfer failed: ${error.message || "Unexpected error."}`;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+        document.querySelector("#transfer-form").addEventListener("reset", () => setTimeout(updateSummary));
+
+        document.querySelector("#person-transfer-form").addEventListener("submit", event => {
+            event.preventDefault();
+            const amount = Number(document.querySelector("#person-amount").value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                document.querySelector("#person-status").textContent = "Enter an amount.";
+                return;
+            }
+            if (!document.querySelector("#person-recipient").value) {
+                document.querySelector("#person-status").textContent = "Select a saved recipient.";
+                return;
+            }
+            document.querySelector("#person-status").textContent =
+                "Transfer submission is not connected to a secure processing service. No money was moved.";
+        });
+        document.querySelector("#history-date-range").addEventListener("change", renderTransferHistory);
+        loadAccounts();
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

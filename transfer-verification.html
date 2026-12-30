@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Verify account for transfers</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body class="verification-body">
+    <main class="verification-page">
+        <p class="verification-eyebrow">ACCOUNT TRANSFERS</p>
+        <h1>Verify your account for transfers</h1>
+        <p class="verification-subtitle">Secure document review is not connected to this portal. Selecting files here will not upload them.</p>
+
+        <section class="verification-card">
+            <div class="verification-warning">
+                <span aria-hidden="true">♙</span>
+                <div>
+                    <strong>Transfer verification is unavailable</strong>
+                    <p>This site has no secure document storage or review service configured.</p>
+                </div>
+            </div>
+
+            <div class="document-heading">
+                <div>
+                    <h2>Document requirements</h2>
+                    <p>This page cannot collect or securely store documents.</p>
+                </div>
+                <strong id="document-count">0 of 3 uploaded</strong>
+            </div>
+
+            <div class="document-list">
+                <div class="document-item">
+                    <span class="document-icon" aria-hidden="true">✎</span>
+                    <span class="document-copy"><strong>Lawyer's signature</strong><small>Upload a copy of your lawyer's signature.</small></span>
+                    <span class="upload-button">Unavailable</span>
+                </div>
+                <div class="document-item">
+                    <span class="document-icon" aria-hidden="true">▧</span>
+                    <span class="document-copy"><strong>Lawyer's statement</strong><small>Upload a written statement from your lawyer.</small></span>
+                    <span class="upload-button">Unavailable</span>
+                </div>
+                <div class="document-item">
+                    <span class="document-icon" aria-hidden="true">▥</span>
+                    <span class="document-copy"><strong>Court document</strong><small>Upload the relevant court paperwork.</small></span>
+                    <span class="upload-button">Unavailable</span>
+                </div>
+            </div>
+
+            <div class="verification-footer">
+                <span id="verification-status">No documents will be uploaded from this page.</span>
+                <button id="submit-verification" type="button" disabled>Submission unavailable</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.querySelector("#document-count").textContent = "Uploads unavailable";
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pioneer Bank - Payee details</title>
+    <link rel="icon" href="favicon.png-(50%C3%9750)-2026-12-28.png" type="image/png">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+    <aside class="portal-sidebar">
+        <a class="brand" href="dashboard.html" aria-label="Pioneer Bank overview"><img class="portal-wordmark" src="image/Welcome-to-Pioneer-Bank-Pioneer-Bank-%E2%80%93-Your-Community-2026-12-24.jpg" alt="Pioneer Bank"></a>
+        <nav class="side-nav" aria-label="Banking">
+            <p>BANKING</p>
+            <a href="dashboard.html"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg></span>Overview</a>
+            <a href="accounts.html"><span><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 3l9 5H3z"/></svg></span>Accounts</a>
+            <a href="transactions.html"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Transactions</a>
+            <a href="transfers.html"><span><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>Transfers</a>
+            <a class="active" href="bill-pay.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span>Bill pay</a>
+            <a href="cards.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>Cards</a>
+            <a href="statements.html"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>Statements</a>
+            <p>PREFERENCES</p>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M10 14v6"/></svg></span>Settings</a>
+            <a href="#"><span><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v5h3v-6H4m16 1v5h-3v-6h3M17 18c-1 2-3 3-5 3"/></svg></span>Support</a>
+        </nav>
+    </aside>
+
+    <div class="portal-shell">
+        <header class="portal-header">
+            <div>Personal banking&nbsp; / &nbsp;Bill pay&nbsp; / &nbsp;<strong>Payee details</strong></div>
+            <div class="header-user">
+                <button class="notification" type="button" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                </button>
+                <button class="profile" type="button"><span id="profile-name"></span><b>›</b></button>
+            </div>
+        </header>
+
+        <main class="portal-main payee-details-main">
+            <section class="accounts-heading">
+                <p>MOVE MONEY</p>
+                <h1>Payee details</h1>
+                <span id="payee-details-summary">Review this company and its scheduled payment records.</span>
+            </section>
+            <p id="payee-details-status" class="database-status is-loading" role="status" aria-live="polite">Loading payee details...</p>
+
+            <div class="payee-details-grid">
+                <section class="payee-details-card">
+                    <h2 id="payee-name">Loading payee...</h2>
+                    <p id="payee-nickname">Saved bill-pay payee</p>
+                    <span class="payee-autopay-status">Autopay unavailable</span>
+
+                    <dl>
+                        <div><dt>Billing account</dt><dd id="billing-account">—</dd></div>
+                        <div><dt>Funding account</dt><dd id="funding-account">—</dd></div>
+                        <div><dt>Next scheduled payment</dt><dd id="next-payment">—</dd></div>
+                        <div><dt>Delivery date</dt><dd id="delivery-date">—</dd></div>
+                    </dl>
+
+                    <div class="payee-details-actions">
+                        <a class="primary" id="schedule-payment" href="schedule-payment.html">Schedule a payment</a>
+                        <a id="manage-autopay" href="manage-autopay.html">Manage autopay</a>
+                        <a href="manage-payees.html">Back to payees</a>
+                    </div>
+                </section>
+
+                <aside class="payee-details-help">
+                    <h2>Pay this company</h2>
+                    <div class="recipient-note">
+                        <strong>Need to pay separately?</strong>
+                        <p>Check your upcoming schedule records first to avoid creating a duplicate. This portal records schedules only; it does not send payments.</p>
+                    </div>
+                    <p class="payee-autopay-note">Recurring autopay rules are not connected in this portal.</p>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+    <script type="module">
+        const supabase = window.PioneerSupabase;
+        const status = document.querySelector("#payee-details-status");
+        const payeeId = new URLSearchParams(window.location.search).get("id");
+
+        function finishLoading() {
+            status.classList.remove("is-loading");
+        }
+
+        function money(value) {
+            return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
+        }
+
+        function localDate(value) {
+            const [year, month, day] = value.split("-").map(Number);
+            return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
+                .format(new Date(year, month - 1, day));
+        }
+
+        function today() {
+            const date = new Date();
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        }
+
+        async function loadPayeeDetails() {
+            if (!supabase) {
+                status.textContent = "Banking data could not load because the Supabase client is unavailable.";
+                finishLoading();
+                return;
+            }
+            if (!payeeId) {
+                status.textContent = "A payee ID is required.";
+                finishLoading();
+                return;
+            }
+
+            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError) {
+                status.textContent = `Could not verify your session: ${sessionError.message}`;
+                finishLoading();
+                return;
+            }
+            if (!sessionData.session) {
+                window.location.href = "login.html";
+                return;
+            }
+            const user = sessionData.session.user;
+            const [profileResult, payeeResult] = await Promise.all([
+                supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle(),
+                supabase.from("bill_payees")
+                    .select("id,company_name,nickname,billing_account_last4")
+                    .eq("id", payeeId)
+                    .eq("user_id", user.id)
+                    .maybeSingle()
+            ]);
+
+            if (profileResult.error) console.error("Could not load profile:", profileResult.error.message);
+            const profile = profileResult.data;
+            const profileName = profile?.full_name || profile?.username || user.user_metadata?.full_name || user.email;
+            if (profileName) {
+                document.querySelector("#profile-name").textContent =
+                    String(profileName).includes("@") ? String(profileName).split("@")[0] : String(profileName).split(/\s+/)[0];
+            }
+            if (payeeResult.error || !payeeResult.data) {
+                status.textContent = payeeResult.error
+                    ? `Could not load payee details: ${payeeResult.error.message}`
+                    : "This payee was not found for the signed-in user.";
+                finishLoading();
+                return;
+            }
+
+            const payee = payeeResult.data;
+            status.textContent = "";
+            finishLoading();
+            document.querySelector("#payee-name").textContent = payee.company_name;
+            document.querySelector("#payee-nickname").textContent = payee.nickname || "Saved bill-pay payee";
+            document.querySelector("#billing-account").textContent = payee.billing_account_last4
+                ? `•••• ${payee.billing_account_last4}`
+                : "Not available";
+            document.querySelector("#schedule-payment").href =
+                `schedule-payment.html?payee=${encodeURIComponent(payee.id)}`;
+            document.querySelector("#manage-autopay").href =
+                `manage-autopay.html?payee=${encodeURIComponent(payee.id)}`;
+            document.querySelector("#payee-details-summary").textContent =
+                `Review the company information and schedule records for ${payee.company_name}.`;
+
+            const { data: payment, error: paymentError } = await supabase.from("bill_payments")
+                .select("account_id,amount,deliver_by")
+                .eq("user_id", user.id)
+                .eq("payee_id", payee.id)
+                .eq("status", "scheduled")
+                .gte("deliver_by", today())
+                .order("deliver_by", { ascending: true })
+                .limit(1)
+                .maybeSingle();
+            if (paymentError) {
+                console.error("Could not load upcoming payment:", paymentError.message);
+                status.textContent = `Could not load upcoming schedule: ${paymentError.message}`;
+                document.querySelector("#funding-account").textContent = "Unavailable";
+                document.querySelector("#next-payment").textContent = "Unavailable";
+                document.querySelector("#delivery-date").textContent = "Unavailable";
+                return;
+            }
+            if (!payment) {
+                document.querySelector("#funding-account").textContent = "No upcoming schedule";
+                document.querySelector("#next-payment").textContent = "No upcoming schedule";
+                document.querySelector("#delivery-date").textContent = "—";
+                return;
+            }
+
+            document.querySelector("#next-payment").textContent = money(payment.amount);
+            document.querySelector("#delivery-date").textContent = localDate(payment.deliver_by);
+            const { data: account, error: accountError } = await supabase.from("anyoneaccounts")
+                .select("name,account_number_last4")
+                .eq("id", payment.account_id)
+                .eq("user_id", user.id)
+                .maybeSingle();
+            if (accountError) {
+                console.error("Could not load funding account:", accountError.message);
+                status.textContent = `Could not load funding account: ${accountError.message}`;
+                document.querySelector("#funding-account").textContent = "Unavailable";
+                return;
+            }
+            document.querySelector("#funding-account").textContent = account
+                ? `${account.name} •• ${account.account_number_last4 || "----"}`
+                : "Unavailable";
+        }
+
+        loadPayeeDetails().catch(error => {
+            console.error("Could not load payee details:", error);
+            status.textContent = `Could not load payee details: ${error.message || "Unexpected error."}`;
+            finishLoading();
+        });
+    </script>
+    <script src="balance-visibility.js"></script>
+</body>
+</html>
