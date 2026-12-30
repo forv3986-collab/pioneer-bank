@@ -1,0 +1,194 @@
+.lost-stolen-page {
+  color: #707070;
+  background: #fff;
+  font-family: Verdana, Geneva, sans-serif;
+}
+.lost-stolen-title {
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 16px;
+  border-bottom: 1px solid #ddd;
+  background: #e8e8e8;
+  color: #444;
+  font-family: Montserrat, Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 40px;
+  text-align: center;
+}
+.lost-stolen-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, .92fr);
+  align-items: start;
+  gap: 30px;
+  width: 1170px;
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  padding: 76px 0 80px;
+}
+.lost-stolen-information {
+  color: #707070;
+  font-size: 15px;
+  line-height: 2;
+}
+.lost-stolen-information p {
+  margin: 0 0 24px;
+}
+.lost-stolen-information a {
+  color: #555;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lost-stolen-information a:hover,
+.lost-stolen-information a:focus-visible {
+  color: #7b2700;
+  text-decoration: underline;
+}
+.lost-stolen-information .lost-stolen-or {
+  margin: 22px 0;
+}
+.lost-stolen-information h2 {
+  margin: 24px 0 10px;
+  color: #707070;
+  font-size: 15px;
+  font-weight: 400;
+}
+.lost-stolen-services {
+  margin: 0 0 16px;
+  padding-left: 40px;
+}
+.lost-stolen-services li {
+  padding-left: 0;
+  line-height: 2.25;
+}
+.debit-card-support-image {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  margin-top: 20px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+}
+.lost-stolen-promotions {
+  display: grid;
+  gap: 4px;
+}
+.lost-stolen-promotions > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+.instant-issue-promotion {
+  display: flex;
+  min-height: 158px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  padding: 16px 18px;
+  background: linear-gradient(120deg, #062c35, #07505b);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+.instant-issue-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.instant-issue-copy strong {
+  font-family: Arial, sans-serif;
+  font-size: clamp(20px, 2.1vw, 29px);
+  font-weight: 800;
+  line-height: .96;
+}
+.instant-issue-copy > span {
+  margin-top: 6px;
+  color: #e4a77b;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1;
+}
+.instant-issue-copy small {
+  max-width: 155px;
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.instant-issue-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 43%;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 140px;
+  aspect-ratio: 1.58;
+  overflow: hidden;
+  padding: 10px;
+  transform: rotate(7deg);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 9px;
+  background: linear-gradient(140deg, #197b84, #082e39 72%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .35);
+}
+.instant-card-bank {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+}
+.instant-card-chip {
+  width: 17px;
+  height: 13px;
+  border: 1px solid rgba(234, 213, 152, .85);
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 47%, rgba(234, 213, 152, .7) 49%, transparent 53%);
+}
+.instant-card-mark {
+  align-self: flex-end;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+@media (max-width: 900px) {
+  .lost-stolen-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, .8fr);
+    gap: 24px;
+    max-width: calc(100% - 40px);
+    padding-top: 54px;
+  }
+}
+@media (max-width: 720px) {
+  .lost-stolen-title {
+    padding: 8px 12px;
+    font-size: 23px;
+    line-height: 1.25;
+  }
+  .lost-stolen-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    max-width: calc(100% - 32px);
+    padding: 38px 0 52px;
+  }
+  .lost-stolen-information {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .lost-stolen-information p {
+    margin-bottom: 20px;
+  }
+  .lost-stolen-services {
+    padding-left: 28px;
+  }
+  .lost-stolen-services li {
+    line-height: 2;
+  }
+  .lost-stolen-promotions {
+    width: min(100%, 430px);
+    justify-self: center;
+  }
+  .instant-issue-promotion {
+    min-height: 150px;
+  }
+}

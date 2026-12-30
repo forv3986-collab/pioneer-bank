@@ -1,0 +1,214 @@
+.consumer-auto-loans-page {
+  color: #747474;
+  background: #fff;
+  font-family: Verdana, Geneva, sans-serif;
+}
+.consumer-loans-title {
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 16px;
+  border-bottom: 1px solid #ddd;
+  background: #e8e8e8;
+  color: #555;
+  font-family: Montserrat, Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 40px;
+  text-align: center;
+}
+.consumer-loans-content {
+  width: 1170px;
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  padding: 76px 0 80px;
+  font-size: 15px;
+  line-height: 2;
+}
+.consumer-loans-content > p,
+.consumer-loan-details > p {
+  margin: 0 0 24px;
+}
+.consumer-loan-details h2 {
+  margin: 24px 0 22px;
+  color: #333;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.consumer-loan-types {
+  margin: 22px 0 20px;
+  padding-left: 40px;
+  color: #777;
+}
+.consumer-loan-types li {
+  padding-left: 0;
+  line-height: 2.25;
+}
+.loan-originators {
+  margin-top: 16px;
+}
+.loan-originators-intro {
+  margin: 0 0 28px;
+  padding-top: 9px;
+  border-top: 2px solid #7b2700;
+  color: #555;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.loan-originator-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 28px 42px;
+}
+.loan-originator-card {
+  min-width: 0;
+  align-self: start;
+  overflow: hidden;
+  background: #f5f5f5;
+  color: #555;
+  text-align: center;
+}
+.loan-originator-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  object-position: center top;
+}
+.loan-originator-copy {
+  padding: 13px 8px 18px;
+}
+.loan-originator-copy h3 {
+  margin: 0 0 2px;
+  color: #333;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.loan-originator-copy p {
+  margin: 0;
+  line-height: 1.65;
+}
+.loan-originator-copy .loan-originator-role {
+  min-height: 3.3em;
+  color: #444;
+}
+.loan-originator-email {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  margin: 4px 0 8px;
+  color: #777;
+}
+.loan-originator-email svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loan-originator-email:hover,
+.loan-originator-email:focus-visible {
+  color: #7b2700;
+}
+.loan-originator-phone {
+  display: inline-block;
+  margin-top: 8px;
+  color: #666;
+  text-decoration: none;
+}
+.loan-originator-phone:hover,
+.loan-originator-phone:focus-visible {
+  color: #7b2700;
+  text-decoration: underline;
+}
+.loan-originator-card a:focus-visible {
+  outline: 2px solid #7b2700;
+  outline-offset: 2px;
+}
+@media (max-width: 1200px) {
+  .loan-originator-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+@media (max-width: 900px) {
+  .consumer-loans-content {
+    max-width: calc(100% - 40px);
+    padding-top: 54px;
+  }
+  .loan-originator-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .consumer-loans-title {
+    padding: 8px 12px;
+    font-size: 23px;
+    line-height: 1.25;
+  }
+  .consumer-loans-content {
+    max-width: calc(100% - 32px);
+    padding: 38px 0 52px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .consumer-loans-content > p,
+  .consumer-loan-details > p {
+    margin-bottom: 20px;
+  }
+  .consumer-loan-details h2 {
+    margin: 22px 0 14px;
+    font-size: 17px;
+  }
+  .consumer-loan-types {
+    margin: 16px 0 20px;
+    padding-left: 24px;
+  }
+  .consumer-loan-types li {
+    line-height: 2;
+  }
+  .loan-originators {
+    margin-top: 24px;
+  }
+  .loan-originators-intro {
+    margin-bottom: 22px;
+    padding-top: 14px;
+    font-size: 18px;
+  }
+  .loan-originator-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+  .loan-originator-copy {
+    padding: 12px 7px 16px;
+    font-size: 13px;
+  }
+  .loan-originator-copy h3 {
+    font-size: 15px;
+  }
+  .loan-originator-copy .loan-originator-role {
+    min-height: 3.3em;
+  }
+}
+@media (max-width: 360px) {
+  .consumer-loans-content {
+    max-width: calc(100% - 28px);
+  }
+  .loan-originator-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .loan-originator-card {
+    width: min(100%, 260px);
+    justify-self: center;
+  }
+}

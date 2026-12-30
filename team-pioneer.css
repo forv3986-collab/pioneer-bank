@@ -1,0 +1,94 @@
+.team-pioneer-page {
+    background: #fff;
+    color: #5f83a2;
+}
+
+.team-pioneer-page h1 {
+    height: 94px;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    border-bottom: 1px solid #d8d8d8;
+    color: #444;
+    font-family: Arial, sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+}
+
+.team-pioneer-hero {
+    width: 780px;
+    max-width: calc(100% - 40px);
+    height: 490px;
+    margin: 48px auto 38px 72px;
+}
+
+.team-pioneer-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.team-pioneer-content {
+    width: 1050px;
+    max-width: calc(100% - 72px);
+    margin: 0 auto;
+    padding-bottom: 110px;
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.team-pioneer-content > p {
+    margin: 0 0 32px;
+}
+
+.help-request {
+    width: 300px;
+    max-width: calc(100% - 40px);
+    height: auto;
+    margin: 28px auto 16px;
+    display: flex;
+    border: 0;
+}
+
+.help-request img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.request-caption {
+    margin: 0 0 36px !important;
+    text-align: center;
+}
+
+.guidelines {
+    margin: 0 0 28px;
+    padding-left: 30px;
+}
+
+.guidelines li,
+.exceptions li {
+    margin: 0 0 10px;
+    padding-left: 5px;
+}
+
+.exceptions-heading {
+    margin-bottom: 12px !important;
+}
+
+.exceptions {
+    margin: 0;
+    padding-left: 30px;
+}
+
+@media (max-width: 900px) {
+    .team-pioneer-hero {
+        height: auto;
+        margin-left: 18px;
+        margin-right: 18px;
+    }
+    .team-pioneer-content {
+        max-width: calc(100% - 36px);
+    }
+}
