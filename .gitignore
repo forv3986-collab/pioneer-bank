@@ -1,5 +1,7 @@
 *
 !.gitignore
+!/package.json
+!/server.js
 
 !/about.html
 !/alamogordo.html
