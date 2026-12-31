@@ -101,7 +101,7 @@
                 window.location.href = "login.html";
                 return;
             }
-            const accountNumber = String(recipient.account_number || "");
+            const accountNumber = String(recipient.account_number || "").replace(/\D/g, "");
             const button = event.currentTarget;
             button.disabled = true;
             const { data: savedRecipient, error } = await supabase.from("transfer_recipients").insert({

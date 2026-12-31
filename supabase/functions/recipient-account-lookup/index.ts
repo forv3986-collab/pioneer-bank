@@ -53,13 +53,14 @@ Deno.serve(async (request) => {
   if (!accountNumber) {
     return new Response(JSON.stringify({ error: "account_number is required" }), { status: 400, headers });
   }
+  const accountNumberPattern = `^[^0-9]*${accountNumber.split("").join("[^0-9]*")}[^0-9]*$`;
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey);
   const { data, error } = await adminClient
     .from("transfer_recipients")
     .select("full_name,routing_number,account_type")
     .eq("owner_user_id", userData.user.id)
-    .eq("account_number", accountNumber)
+    .filter("account_number", "match", accountNumberPattern)
     .maybeSingle();
 
   if (error) {
