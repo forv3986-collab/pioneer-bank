@@ -1,0 +1,2 @@
+[functions.recipient-account-lookup]
+verify_jwt = false
