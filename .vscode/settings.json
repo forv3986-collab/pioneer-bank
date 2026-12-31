@@ -1,0 +1,6 @@
+{
+    "workbench.browser.enableRemoteProxy": true,
+    "deno.enablePaths": [
+        "./supabase/functions"
+    ]
+}
